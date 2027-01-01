@@ -333,6 +333,15 @@ export default class CanvasMarkBoard implements ICanvasMarkBoard {
     }
     return;
   }
+  private clearSelection() {
+    if (this.selectObject?.status === "edit") {
+      this.selectObject.status = "done";
+      this.selectObject.mouseDown = false;
+      // 导入后可能还没有绘制中的对象来清空选中层
+      this.clearCanvas(this.regionCtx);
+    }
+    this.selectObject = undefined;
+  }
   /** 鼠标抬起事件 */
   appMouseup(e: MouseEvent) {
     this.mouseDown = false;
@@ -345,7 +354,7 @@ export default class CanvasMarkBoard implements ICanvasMarkBoard {
         !this.selectObject.isPointInside(point) &&
         this.selectObject.acctivePointIndex === -1
       ) {
-        this.selectObject = undefined;
+        this.clearSelection();
       }
       this.drag = false;
       this.getDrawMark("boxMouseup", point);
@@ -360,7 +369,7 @@ export default class CanvasMarkBoard implements ICanvasMarkBoard {
       lastMark.pointList.length > 0 &&
       lastMark?.pointList?.[0]?.x !== lastMark?.pointList?.[1]?.x
     ) {
-      this.selectObject = undefined;
+      this.clearSelection();
     } else {
       let index = this.getSelectedIndex(point);
       if (index !== undefined && this.markObjectList[index]) {
@@ -374,10 +383,10 @@ export default class CanvasMarkBoard implements ICanvasMarkBoard {
         }
         // 如果是正在绘制的
         if (this.markObjectList[index].status === "draw") {
-          this.selectObject = undefined;
+          this.clearSelection();
         }
       } else {
-        this.selectObject = undefined;
+        this.clearSelection();
       }
     }
     this.moveStatus = false;
